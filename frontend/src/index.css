@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-canvas: #f5f7fa;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f7f8fa;
+    --border-light: #e5e8ef;
+    --border-default: #d9dfe8;
+    --text-primary: #1d2129;
+    --text-secondary: #4e5969;
+    --text-muted: #86909c;
+    --brand-primary: #1664ff;
+    --brand-hover: #0e4fe0;
+    --brand-soft: #eff6ff;
+    --success: #00b42a;
+    --danger: #f53f3f;
+    --warning: #ff7d00;
+    --violet: #722ed1;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--border-light);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined Enterprise Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d0d7e2;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #aeb8c7;
+}
+
+/* Clean DataWorks / Airflow-style dotted canvas for DAG */
+.dag-grid-bg {
+  background-color: #fafbfd;
+  background-image: radial-gradient(#d8e0ec 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.enterprise-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e8ef;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.enterprise-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef0f5;
+  background-color: #ffffff;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.enterprise-input {
+  background-color: #ffffff;
+  border: 1px solid #d9dfe8;
+  border-radius: 6px;
+  color: #1d2129;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.enterprise-input:hover {
+  border-color: #b7c2d2;
+}
+.enterprise-input:focus {
+  outline: none;
+  border-color: #1664ff;
+  box-shadow: 0 0 0 3px rgba(22, 100, 255, 0.12);
+}

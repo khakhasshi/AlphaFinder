@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "alphafinder.project.v1",
+  "projectId": "af_demo",
+  "meta": {
+    "name": "Synthetic momentum & volatility",
+    "fileName": "demo.afproj.json",
+    "description": "合成行情示例，数值无投资含义",
+    "author": "Quant Research",
+    "createdAt": "2026-11-26T09:00:00.000Z",
+    "updatedAt": "2026-11-26T09:40:00.000Z",
+    "tags": [
+      "demo"
+    ]
+  },
+  "dataSourceBinding": {
+    "duckdbPath": "var/US_Equity/clean/us_equity_clean.duckdb",
+    "accessMode": "READ_ONLY",
+    "pinnedWatermark": "2026-11-25"
+  },
+  "universe": {
+    "indices": [
+      "SP500",
+      "NDX100",
+      "R2000"
+    ],
+    "dateStart": "2020-01-02",
+    "dateEnd": "2025-12-31",
+    "minRawPrice": 5,
+    "minAdv20Usd": 5000000,
+    "excludeOtc": true,
+    "excludeZeroVol": true,
+    "excludeVwapOutliersForVwapExec": true,
+    "filterLagDays": 1
+  },
+  "dslModules": {
+    "entry_alpha": "# 1M-1W Volatility-Adjusted Industry-Neutral Momentum\nret1 = log(tr_c / ts_delay(tr_c, 1));\nmom  = ts_sum(ret1, 20) - ts_sum(ret1, 5);\nvol  = ts_std(ret1, 20);\nraw_sig = group_neutralize(cs_rank(mom / (vol + 1e-8)), sic_code);\ncs_zscore(raw_sig)",
+    "exit_signal": "# Exit Signal (External Market Exit Gate)\nadv_ratio = ts_mean(dollar_vol, 5) / (ts_mean(dollar_vol, 60) + 1);\nrel_pos   = ts_rank(tr_c, 60);\n(adv_ratio < 0.30) || (rel_pos < 0.05)",
+    "sizing_feature": "# Sizing Feature: 20D Annualized Realized Volatility\nret1 = log(tr_c / ts_delay(tr_c, 1));\nts_std(ret1, 20) * 15.8745",
+    "regime_feature": "# Regime Feature: Yield Curve Slope (10Y - 3M)\nyield_10_year - yield_3_month"
+  },
+  "activeFactorName": "波动率调整行业中性动量 (1M-1W)",
+  "tradingSystem": {
+    "direction": "LONG_SHORT",
+    "rebalanceFreq": "WEEKLY",
+    "topKLong": 10,
+    "topKShort": 10,
+    "dropoutBufferPct": 20,
+    "enableExitDsl": true,
+    "hardStopLossPct": -0.1,
+    "trailingStopPct": -0.12,
+    "minHoldDays": 5,
+    "enableSizingModule": true,
+    "sizingMethod": "INVERSE_VOL_20D",
+    "maxSingleWeightPct": 3,
+    "enableRiskModule": true,
+    "enableDrawdownThrottle": true,
+    "ddThrottleStartPct": -0.08,
+    "ddThrottleScale": 0.5,
+    "enableVolTarget": true,
+    "targetAnnVolPct": 11,
+    "enableMacroRegimeOverlay": true,
+    "maxSectorWeightPct": 20,
+    "maxAdvParticipationPct": 2,
+    "maxDailyTurnoverPct": 30,
+    "accountRiskDsl": "if(acct_dd < -0.08, 0.50, 1.0) * clip(0.11 / (acct_vol_20d + 0.0001), 0.35, 1.15) * if(regime_yield_spread < -0.50, 0.85, 1.0)",
+    "execPriceMode": "NEXT_OPEN",
+    "commissionBps": 1,
+    "fixedSlippageBps": 3,
+    "impactCoeffK": 0.18,
+    "borrowCostBpsAnn": 65,
+    "useYield3mForCash": true,
+    "delistingHaircutPct": -15
+  },
+  "experiments": [],
+  "checksum": ""
+}
