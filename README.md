@@ -1,5 +1,9 @@
 # AlphaFinder
 
+> **Iterative Search by Large Language Models and Out-of-Sample Factor Performance**
+>
+> [**Download English PDF**](https://github.com/khakhasshi/AlphaFinder-Research/releases/download/v0.2.0/AlphaFinder_W1_W2_EN.pdf) (16 pages)　·　[**下载中文 PDF**](https://github.com/khakhasshi/AlphaFinder-Research/releases/download/v0.2.0/AlphaFinder_W1_W2.pdf)（15 页）
+
 **English** · [简体中文](README.zh-CN.md)　|　[Quick start](#quick-start) · [Architecture](#architecture) · [480-round study](#what-survived-the-holdout) · [Releases](https://github.com/khakhasshi/AlphaFinder/releases)
 
 [![Checks](https://github.com/khakhasshi/AlphaFinder/actions/workflows/checks.yml/badge.svg)](https://github.com/khakhasshi/AlphaFinder/actions/workflows/checks.yml)

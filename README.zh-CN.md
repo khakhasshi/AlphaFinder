@@ -1,5 +1,9 @@
 # AlphaFinder
 
+> **大语言模型的迭代搜索与因子的样本外表现——来自美股横截面 480 次提案的证据**
+>
+> [**下载中文 PDF**](https://github.com/khakhasshi/AlphaFinder-Research/releases/download/v0.2.0/AlphaFinder_W1_W2.pdf)（15 页）　·　[**Download English PDF**](https://github.com/khakhasshi/AlphaFinder-Research/releases/download/v0.2.0/AlphaFinder_W1_W2_EN.pdf) (16 pages)
+
 [English](README.md) · **简体中文**　|　[快速开始](#快速运行示例) · [项目架构](#项目架构) · [480 轮实验](#多少因子经得住留出检验) · [下载版本](https://github.com/khakhasshi/AlphaFinder/releases)
 
 [![Checks](https://github.com/khakhasshi/AlphaFinder/actions/workflows/checks.yml/badge.svg)](https://github.com/khakhasshi/AlphaFinder/actions/workflows/checks.yml) [MIT 许可证](LICENSE)
