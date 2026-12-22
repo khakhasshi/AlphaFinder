@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 468" width="1080" height="468" role="img">
+<title>两个工作台，共用一套因子语言</title>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="0" y="0" width="1080" height="468" fill="#f6f9fc" rx="18"/>
+<text x="30" y="47" font-size="28" fill="#102940" font-weight="700" text-anchor="start">两个工作台，共用一套因子语言</text>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L7 4 L0 8Z" fill="#617d9b"/></marker></defs>
+<defs><marker id="feedback" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L7 4 L0 8Z" fill="#007963"/></marker></defs>
+<rect x="30" y="79" width="265" height="108" fill="#ffffff" rx="11"/>
+<rect x="30" y="86" width="5" height="94" fill="#007963" rx="2"/>
+<text x="49" y="108" font-size="16" fill="#007963" font-weight="700" text-anchor="start">01   /   REACT   ·   5174</text>
+<text x="49" y="140" font-size="21" fill="#102940" font-weight="700" text-anchor="start">研究调度台</text>
+<text x="49" y="169" font-size="17" fill="#475e76" font-weight="500" text-anchor="start">任务、预算与研究记忆</text>
+<rect x="352" y="79" width="329" height="108" fill="#ffffff" rx="11"/>
+<rect x="352" y="86" width="5" height="94" fill="#007963" rx="2"/>
+<text x="371" y="108" font-size="16" fill="#007963" font-weight="700" text-anchor="start">FASTAPI   ·   8001</text>
+<text x="371" y="140" font-size="21" fill="#102940" font-weight="700" text-anchor="start">多任务研究引擎</text>
+<text x="371" y="169" font-size="17" fill="#475e76" font-weight="500" text-anchor="start">提出公式 → 筛选 → 写入账本</text>
+<rect x="739" y="79" width="310" height="108" fill="#ffffff" rx="11"/>
+<rect x="739" y="86" width="5" height="94" fill="#007963" rx="2"/>
+<text x="758" y="108" font-size="16" fill="#007963" font-weight="700" text-anchor="start">SQLITE</text>
+<text x="758" y="140" font-size="21" fill="#102940" font-weight="700" text-anchor="start">试验账本</text>
+<text x="758" y="169" font-size="17" fill="#475e76" font-weight="500" text-anchor="start">提案谱系与拒绝原因</text>
+<rect x="30" y="246" width="265" height="108" fill="#ffffff" rx="11"/>
+<rect x="30" y="253" width="5" height="94" fill="#305bc0" rx="2"/>
+<text x="49" y="275" font-size="16" fill="#305bc0" font-weight="700" text-anchor="start">02   /   REACT   ·   5173</text>
+<text x="49" y="307" font-size="21" fill="#102940" font-weight="700" text-anchor="start">回测工作台</text>
+<text x="49" y="336" font-size="17" fill="#475e76" font-weight="500" text-anchor="start">公式编辑与图表</text>
+<rect x="352" y="246" width="329" height="108" fill="#ffffff" rx="11"/>
+<rect x="352" y="253" width="5" height="94" fill="#305bc0" rx="2"/>
+<text x="371" y="275" font-size="16" fill="#305bc0" font-weight="700" text-anchor="start">FASTAPI   ·   8000   /   CLI</text>
+<text x="371" y="307" font-size="21" fill="#102940" font-weight="700" text-anchor="start">因子评估引擎</text>
+<text x="371" y="336" font-size="17" fill="#475e76" font-weight="500" text-anchor="start">编译 → 审计 → 评估</text>
+<rect x="739" y="246" width="310" height="108" fill="#ffffff" rx="11"/>
+<rect x="739" y="253" width="5" height="94" fill="#305bc0" rx="2"/>
+<text x="758" y="275" font-size="16" fill="#305bc0" font-weight="700" text-anchor="start">PORTFOLIO</text>
+<text x="758" y="307" font-size="21" fill="#102940" font-weight="700" text-anchor="start">组合回测</text>
+<text x="758" y="336" font-size="17" fill="#475e76" font-weight="500" text-anchor="start">成本、回撤与消融对照</text>
+<path d="M296 133h48" stroke="#617d9b" stroke-width="2.5" fill="none" marker-end="url(#tip)"/>
+<path d="M682 133h49" stroke="#617d9b" stroke-width="2.5" fill="none" marker-end="url(#tip)"/>
+<path d="M296 300h48" stroke="#617d9b" stroke-width="2.5" fill="none" marker-end="url(#tip)"/>
+<path d="M682 300h49" stroke="#617d9b" stroke-width="2.5" fill="none" marker-end="url(#tip)"/>
+<path d="M516 187v52" stroke="#007963" stroke-width="2.5" fill="none" marker-end="url(#feedback)"/>
+<text x="535" y="222" font-size="18" fill="#007963" font-weight="600" text-anchor="start">晋级公式  ·  .afproj.json</text>
+<rect x="30" y="377" width="1020" height="69" fill="#102940" rx="10"/>
+<text x="53" y="418" font-size="20" fill="white" font-weight="700" text-anchor="start">共用基础设施</text>
+<text x="250" y="418" font-size="19" fill="#c3deef" font-weight="500" text-anchor="start">时点数据    /    DuckDB + Parquet    /    DSL 编译器    /    Polars 执行器</text>
+</g>
+</svg>

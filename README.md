@@ -1,81 +1,111 @@
 # AlphaFinder
 
+**English** · [简体中文](README.zh-CN.md)　|　[Quick start](#quick-start) · [Architecture](#architecture) · [480-round study](#what-survived-the-holdout) · [Releases](https://github.com/khakhasshi/AlphaFinder/releases)
+
 [![Checks](https://github.com/khakhasshi/AlphaFinder/actions/workflows/checks.yml/badge.svg)](https://github.com/khakhasshi/AlphaFinder/actions/workflows/checks.yml)
-[MIT](LICENSE) · [数据接口](docs/data.md) · [480 轮实验与论文](https://github.com/khakhasshi/AlphaFinder-Research)
+[MIT license](LICENSE)
 
-本地运行的美股横截面因子研究系统。用同一套 DSL 编写信号、检查未来信息、评估因子并回测组合。研究端可以按任务探索候选公式，记录拒绝原因、父子关系、冻结方向和留出检验。
+**Take a stock-ranking idea from formula to portfolio on your own machine.** Check what the signal could have known at the time, inspect its predictive power, then measure what turnover, execution and risk controls do to the result.
 
-**AlphaFinder is a local factor research engine.** Run a synthetic backtest with the commands below. The [companion archive](https://github.com/khakhasshi/AlphaFinder-Research) contains the frozen evaluator, 480 proposals and a reproducible analysis of eight model labels. Each repository works independently.
+本地美股因子研究与回测平台。用合成行情即可走通公式编译、时点审计与组合回测，也可以导入[配套研究](https://github.com/khakhasshi/AlphaFinder-Research)中的 61 条晋级公式。
 
-## 快速运行示例
+![Portfolio backtest on synthetic data, showing module comparisons, equity, drawdown and exposure](docs/images/returns.png)
 
-准备 Git、[uv](https://docs.astral.sh/uv/) 和可写磁盘空间。推荐 Python 3.14，安装依赖后可离线运行，不需要行情账号或模型密钥。
+*The backtest compares four configurations on the same synthetic market. The interface is in Chinese. All screenshots here use fictitious prices.*
 
-~~~sh
+## Quick start
+
+With Git and [uv](https://docs.astral.sh/uv/) installed, run the following from a fresh checkout. No data subscription, model key or web server is required.
+
+```sh
 git clone https://github.com/khakhasshi/AlphaFinder.git
 cd AlphaFinder
 uv sync --locked --python 3.14
 uv run --locked python scripts/demo.py
 uv run --locked alphafinder run examples/demo.afproj.json
-~~~
+```
 
-命令会生成 200 只虚构证券的工作日行情，把示例复制到 projects/，输出 JSON 回测摘要、模块消融和前缀审计。检查 e2ePrefixAudit.status 是否为 VERIFIED。演示数据使用固定种子、简化交易日历和虚构的指数成员关系，只适合验证软件。脚本不会覆盖已有行情目录。
+The [generator](scripts/demo.py) creates 200 fictitious securities on a weekday calendar with a fixed seed. It leaves existing market directories untouched. Look for `summary`, `ablation` and `e2ePrefixAudit.status` in the JSON. A status of `VERIFIED` means the tested prefixes agreed with the full run. It cannot rule out every timing or data-quality issue.
 
-## 从公式到组合
+## From formula to portfolio
 
-~~~text
+**1. Write a signal.** The [demo project](examples/demo.afproj.json) ranks stocks by volatility-adjusted momentum, skips the latest five days and removes industry effects. Edit `dslModules.entry_alpha` and rerun the CLI to compare variants.
+
+```text
 ret1 = log(tr_c / ts_delay(tr_c, 1));
 mom = ts_sum(ret1, 20) - ts_sum(ret1, 5);
 vol = ts_std(ret1, 20);
 cs_zscore(group_neutralize(cs_rank(mom / (vol + 1e-8)), sic_code))
-~~~
+```
 
-[项目文件](examples/demo.afproj.json)中的 entry_alpha 控制入场排名。示例先计算过去 20 日扣除最近 5 日的对数收益，再按波动调整、排名、做行业中性化与标准化。退出、仓位和市场状态分别配置。编译器检查字段、时间因果、复权锚点和可用时钟。动态审计用于抽查信号和组合在截短样本后是否一致。通过这些检查仍需独立核验数据时点和执行假设。
+**2. Inspect timing and dependencies.** The editor displays the formula graph, fields, warm-up window and earliest execution time. Static checks catch issues such as future references and snapshot-only fields. Dynamic audits check prefix stability and sensitivity to adjustment anchors.
 
-| 代码 | 负责的工作 |
+![Formula editor showing the example program, static checks and dependency graph](docs/images/dsl.png)
+
+**3. Compare proposals.** Use the separate search console to give each worker a domain and budget. The ledger records proposal ancestry, rejection codes and admitted formulas. Offline structured proposals let you exercise the workflow before configuring a model.
+
+<details>
+<summary>See the seven research workers and their budgets</summary>
+
+![Research console with seven workers, idle in offline mode](docs/images/pods.png)
+
+</details>
+
+## Architecture
+
+![Research and backtest services use a shared data and DSL layer. Admitted factors move between them as project files.](docs/images/architecture.svg)
+
+| Question | Implementation |
 | --- | --- |
-| [data](src/alphafinder/data) | DuckDB 只读目录、历史成员区间、滞后过滤和面板 |
-| [dsl](src/alphafinder/dsl) 与 [audit](src/alphafinder/audit) | 解析、表达式哈希、静态检查、Polars 执行与动态审计 |
-| [research](src/alphafinder/research) 与 [trading](src/alphafinder/trading) | 因子评估、组合模拟、成本、风控和消融 |
-| [alphafinder_research](src/alphafinder_research) | 分工搜索、候选门槛、记忆、模型适配和 SQLite 账本 |
-| [frontend](frontend) 与 [research-web](research-web) | React + TypeScript 研究工作台和多任务实验界面 |
+| Which securities and fields were available on that date? | [Point-in-time universe and data loader](src/alphafinder/data) · [Data contract](docs/data.md) |
+| Can the formula use this input at signal time? | [DSL compiler and executor](src/alphafinder/dsl) · [Causality audits](src/alphafinder/audit) |
+| How does the signal behave after portfolio rules? | [Signal diagnostics](src/alphafinder/research) · [Backtest engine](src/alphafinder/trading) |
+| Why did the search admit or reject a candidate? | [Workers, gates, memory and SQLite ledger](src/alphafinder_research) |
 
-## 本地界面
+## Run the interfaces
 
-需要 Node.js 22 和 pnpm 10。先安装所需界面的依赖，然后在仓库根目录的独立终端运行相应 API 与前端。
+After the demo, install dependencies with Node.js 22 and pnpm 10. Start each API and its client in separate terminals at the repository root.
 
-| 用途 | API 命令 | 网页命令 | 浏览器 |
-| --- | --- | --- | --- |
-| 回测 | `uv run --locked alphafinder serve` | `pnpm --dir frontend dev` | [5173](http://127.0.0.1:5173) |
-| 多任务探索 | `uv run --locked alphafinder-research serve` | `pnpm --dir research-web dev` | [5174](http://127.0.0.1:5174) |
-
-~~~sh
+```sh
 pnpm --dir frontend install --frozen-lockfile
 pnpm --dir research-web install --frozen-lockfile
-~~~
+```
 
-[回测 API](http://127.0.0.1:8000/docs) 与 [研究 API](http://127.0.0.1:8001/docs) 提供交互文档。两端都有 GET /api/v1/health。仅在可信本机使用，服务不提供多租户隔离。启动服务不会自动发起挖掘。先用离线结构化提案检查流程。主动启用外部模型或测试连接可能产生费用并向提供商传输内容。密钥仅在后端配置，详见 [Security](SECURITY.md)。
+| Workspace | API | React client |
+| --- | --- | --- |
+| [Backtest](http://127.0.0.1:5173) | `uv run --locked alphafinder serve` · [API docs](http://127.0.0.1:8000/docs) | `pnpm --dir frontend dev` |
+| [Search](http://127.0.0.1:5174) | `uv run --locked alphafinder-research serve` · [API docs](http://127.0.0.1:8001/docs) | `pnpm --dir research-web dev` |
 
-## 复用论文中的公式
+[Open the local demo](http://127.0.0.1:5173/?openProject=demo.afproj.json) and select **04** for the portfolio view. Both APIs expose `GET /api/v1/health`. Keep them on trusted loopback interfaces. Starting a server does not launch a search. Testing a remote provider or using it for proposals may transmit data and incur charges. See [Security](SECURITY.md).
 
-在本仓库根目录执行以下命令，两个仓库应位于同一父目录。第一步仅需克隆一次。
+## What survived the holdout?
 
-~~~sh
+The [companion study](https://github.com/khakhasshi/AlphaFinder-Research) tracked eight models across momentum and reversal tasks. More proposals passed the holdout screen in later rounds. Each ten-round block produced just two passes with positive returns after assumed costs.
+
+![The study recorded 480 proposals, 61 admissions and 29 passes. Six passes were positive after estimated costs.](docs/images/rounds.svg)
+
+*Historical study results, separate from the synthetic demo. Figure from [AlphaFinder Research](https://github.com/khakhasshi/AlphaFinder-Research/blob/main/scripts/readme_figures.py), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+
+### Try an archived formula
+
+Clone the study once alongside the engine. Run these commands from the engine root after creating the demo.
+
+```sh
 git clone https://github.com/khakhasshi/AlphaFinder-Research.git ../AlphaFinder-Research
 uv run --locked python scripts/import_factor.py ../AlphaFinder-Research/data/admissions.csv --check-all
 uv run --locked python scripts/import_factor.py ../AlphaFinder-Research/data/admissions.csv --key A63-W1-13
 uv run --locked alphafinder run projects/A63-W1-13.afproj.json
-~~~
+```
 
-[导入器](scripts/import_factor.py)使用原始公式和冻结方向，只替换示例的入场因子并设定 L3 日期，已有同名项目会受到保护。组合规则沿用演示配置。要复算论文统计，请使用[研究仓库的复现入口](https://github.com/khakhasshi/AlphaFinder-Research#reproduce)。该仓库保留历史评估器，便于核查与当前引擎的差异。
+The [importer](scripts/import_factor.py) applies the frozen direction and sets the holdout dates. It keeps the demo portfolio rules and refuses to overwrite an existing project. To reproduce the historical statistics, use the [archived evaluation workflow](https://github.com/khakhasshi/AlphaFinder-Research#reproduce).
 
-## 开发
+## Development
 
-~~~sh
+```sh
 uv run --locked pytest -q
 uv build
 pnpm --dir frontend build
 pnpm --dir research-web build
-~~~
+```
 
-先生成演示数据再运行集成测试。参阅[数据契约](docs/data.md)、[贡献说明](CONTRIBUTING.md)和[引用信息](CITATION.cff)。代码按 [MIT](LICENSE) 发布。仅供研究，示例不代表可交易收益。
+Generate the demo before integration tests. [Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff) · [MIT license](LICENSE). Research software only. Synthetic returns carry no investment meaning.
